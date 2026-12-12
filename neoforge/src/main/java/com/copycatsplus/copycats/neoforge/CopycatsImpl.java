@@ -12,6 +12,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 @Mod(Copycats.MODID)
 public class CopycatsImpl {
@@ -26,6 +27,7 @@ public class CopycatsImpl {
 
         CCCraftingConditions.register(CopycatsImpl.modBus);
         NeoForge.EVENT_BUS.addListener(this::serverStarting);
+        NeoForge.EVENT_BUS.addListener(this::serverStopped);
 
         modBus.addListener(EventPriority.HIGHEST, CCDatagenImpl::gatherDataHighPriority);
         modBus.addListener(EventPriority.LOWEST, CCDatagenImpl::gatherData);
@@ -34,5 +36,9 @@ public class CopycatsImpl {
 
     private void serverStarting(ServerStartingEvent event) {
         LogicalSidedProvider.setServer(event::getServer);
+    }
+
+    private void serverStopped(ServerStoppedEvent event) {
+        LogicalSidedProvider.setServer(null);
     }
 }
