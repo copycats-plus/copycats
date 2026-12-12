@@ -5,6 +5,7 @@ import com.copycatsplus.copycats.datagen.recipes.CCStandardRecipes;
 import com.copycatsplus.copycats.foundation.tooltip.CopycatDescription;
 import com.copycatsplus.copycats.network.CCPackets;
 import com.copycatsplus.copycats.utility.TooltipUtils;
+import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
@@ -45,6 +46,11 @@ public class Copycats {
         CCItems.register();
 
         CCConfigs.register();
+
+        // Wire the stress config values into Create's BlockStressValues registries,
+        // which KineticBlockEntity consults for impact/capacity (#425).
+        BlockStressValues.IMPACTS.registerProvider(CCConfigs.server().stress::getImpact);
+        BlockStressValues.CAPACITIES.registerProvider(CCConfigs.server().stress::getCapacity);
 
         CCPackets.register();
     }
