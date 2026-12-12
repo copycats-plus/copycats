@@ -29,7 +29,7 @@ import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
-import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.Shadow;
 
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -221,23 +221,18 @@ public abstract class MultiStateCopycatBlockMixin extends Block implements IBloc
         return IMultiStateCopycatBlock.getAppearance(this, state, renderView, pos, side, sourceState, sourcePos);
     }
 
-    /*
-     * The following overrides are just to make the compiler happy about this mixin class.
-     * They do not actually overwrite the corresponding methods.
-     */
-    @Override
-    @Unique
+    // BlockBehaviour declares these methods protected, so public declarations are needed for this
+    // mixin to implement IMultiStateCopycatBlock. Both mixin targets already provide the
+    // implementations, so shadow them instead of merging/discarding duplicate @Unique methods.
+    @Shadow(remap = false)
     public abstract BlockState rotate(BlockState state, Rotation rotation);
 
-    @Override
-    @Unique
+    @Shadow(remap = false)
     public abstract BlockState mirror(@NotNull BlockState pState, @NotNull Mirror pMirror);
 
-    @Override
-    @Unique
+    @Shadow(remap = false)
     public abstract ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult);
 
-    @Override
-    @Unique
+    @Shadow(remap = false)
     public abstract InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult);
 }
