@@ -1,6 +1,5 @@
 package com.copycatsplus.copycats.neoforge.mixin.foundation.copycat;
 
-import com.copycatsplus.copycats.Copycats;
 import com.copycatsplus.copycats.content.copycat.button.CopycatButtonBlock;
 import com.copycatsplus.copycats.content.copycat.door.CopycatDoorBlock;
 import com.copycatsplus.copycats.content.copycat.fence.CopycatFenceBlock;
@@ -134,7 +133,6 @@ public abstract class CopycatBlockMixin extends Block implements ICopycatBlock {
 
     @Override
     public boolean addRunningEffects(BlockState state, Level level, BlockPos pos, Entity entity) {
-        Copycats.LOGGER.info("Running !!");
         return getMaterial(level, pos).addRunningEffects(level, pos, entity);
     }
 
