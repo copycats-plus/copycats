@@ -121,7 +121,7 @@ public class CopycatBytePanelBlock extends WaterloggedMultiStateCopycatBlock imp
         if (property.equals(BOTTOM_RIGHT.getName())) return 1;
         if (property.equals(TOP_LEFT.getName())) return 1;
         if (property.equals(TOP_RIGHT.getName())) return 0;
-        throw new RuntimeException("Invalid property: " + property);
+        return 0;
     }
 
     @Override
