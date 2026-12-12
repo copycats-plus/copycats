@@ -21,12 +21,17 @@ public class CopycatsImpl implements ModInitializer {
 
         CCCraftingConditions.register();
         ServerLifecycleEvents.SERVER_STARTING.register(this::serverStarting);
+        ServerLifecycleEvents.SERVER_STOPPED.register(this::serverStopped);
         ServerChunkEvents.CHUNK_UNLOAD.register(CopycatsImpl::onChunkUnload);
         ServerWorldEvents.UNLOAD.register(CopycatsImpl::onLevelUnload);
     }
 
     private void serverStarting(MinecraftServer server) {
         LogicalSidedProvider.setServer(() -> server);
+    }
+
+    private void serverStopped(MinecraftServer server) {
+        LogicalSidedProvider.setServer(null);
     }
 
     static void onChunkUnload(LevelAccessor level, LevelChunk chunk) {
