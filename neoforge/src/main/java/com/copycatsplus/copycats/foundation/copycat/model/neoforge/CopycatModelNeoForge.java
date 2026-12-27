@@ -113,6 +113,27 @@ public class CopycatModelNeoForge extends BakedModelWrapperWithData {
             if (material != null)
                 materials = Map.of(MATERIAL_KEY, material);
         }
+        if (materials.isEmpty() && !VirtualRenderHelper.isVirtual(blockEntityData)) {
+            BlockEntity be = world != null && pos != null ? world.getBlockEntity(pos) : null;
+            if (be instanceof IMultiStateCopycatBlockEntity multiStateBE) {
+                materials = multiStateBE.getMaterialItemStorage().getMaterialMap();
+            } else if (be instanceof ICopycatBlockEntity copycatBE) {
+                BlockState material = copycatBE.getMaterial();
+                if (material != null)
+                    materials = Map.of(MATERIAL_KEY, material);
+            }
+            if (materials.isEmpty()) {
+                if (state.getBlock() instanceof IMultiStateCopycatBlock multiStateBlock) {
+                    Map<String, BlockState> defaults = new HashMap<>();
+                    for (String property : multiStateBlock.storageProperties()) {
+                        defaults.put(property, AllBlocks.COPYCAT_BASE.getDefaultState());
+                    }
+                    materials = defaults;
+                } else if (state.getBlock() instanceof ICopycatBlock) {
+                    materials = Map.of(MATERIAL_KEY, AllBlocks.COPYCAT_BASE.getDefaultState());
+                }
+            }
+        }
         if (materials.isEmpty())
             return builder;
 
