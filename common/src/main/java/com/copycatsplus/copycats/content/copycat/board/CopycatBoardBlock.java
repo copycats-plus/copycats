@@ -337,9 +337,16 @@ public class CopycatBoardBlock extends WaterloggedMultiStateCopycatBlock impleme
 
     @Override
     public void transformStorage(BlockState state, IMultiStateCopycatBlockEntity be, StructureTransform transform) {
-        be.getMaterialItemStorage().remapStorage(key -> directionToProperty(transformFacing(transform, propertyToDirection(key))));
+        be.getMaterialItemStorage().remapStorage(key -> {
+            Direction direction = propertyToDirection(key);
+            if (direction == null) {
+                return key;
+            }
+            return directionToProperty(transformFacing(transform, direction));
+        });
     }
 
+    @Nullable
     private static Direction propertyToDirection(String property) {
         return switch (property) {
             case "up" -> Direction.UP;
@@ -348,7 +355,7 @@ public class CopycatBoardBlock extends WaterloggedMultiStateCopycatBlock impleme
             case "south" -> Direction.SOUTH;
             case "east" -> Direction.EAST;
             case "west" -> Direction.WEST;
-            default -> throw new IllegalStateException("Unexpected value: " + property);
+            default -> null;
         };
     }
 
