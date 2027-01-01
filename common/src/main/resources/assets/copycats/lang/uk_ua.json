@@ -52,7 +52,7 @@
   "keyinfo.copycats.fill_copycat": "Заповнити імітатор матеріалом",
   "tooltip.copycats.characteristics.copy_cat.description": "Клацніть ПКМ по _кішці_",
   "tooltip.copycats.characteristics.copy_cat.title": "???",
-  "tooltip.copycats.characteristics.copycat.description": "Клацніть ПКМ матеріалом для _заповнення_ і _спрямування_. Використовуйте гайковий ключ для _скидання матеріалу_",
+  "tooltip.copycats.characteristics.copycat.description": "Застосуйте матеріал, щоб _заповнити_ або _спрямувати_. Використайте _гайковий ключ_, щоб _скинути_ матеріал.",
   "tooltip.copycats.characteristics.copycat.title": "Імітатор",
   "tooltip.copycats.characteristics.ct_toggle.description": "Клацніть ПКМ крадькома із порожньою рукою, щоб _перемикнути поєднання текстур_.",
   "tooltip.copycats.characteristics.ct_toggle.title": "З можливістю поєднання текстур",
