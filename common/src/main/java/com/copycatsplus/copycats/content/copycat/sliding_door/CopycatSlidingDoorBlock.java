@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -36,12 +37,29 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.HashSet;
+import java.util.Set;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class CopycatSlidingDoorBlock extends SlidingDoorBlock implements ICopycatBlock {
 
     public static BooleanProperty CT = CopycatDoorBlock.CT;
+
+    private static final ThreadLocal<Set<InteractionKey>> ACTIVE_USE_INTERACTIONS = ThreadLocal.withInitial(HashSet::new);
+    private static final ThreadLocal<Set<InteractionKey>> ACTIVE_SET_OPEN = ThreadLocal.withInitial(HashSet::new);
+
+    private record InteractionKey(Level level, BlockPos pos) {
+    }
+
+    private static boolean hasActiveLevel(Set<InteractionKey> active, Level level) {
+        for (InteractionKey entry : active) {
+            if (entry.level() == level) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     public CopycatSlidingDoorBlock(Properties properties, BlockSetType type, boolean folds) {
         super(properties, type, folds);
@@ -75,10 +93,43 @@ public class CopycatSlidingDoorBlock extends SlidingDoorBlock implements ICopyca
 
     @Override
     public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        return InteractionUtils.sequential(
-                () -> ICopycatBlock.super.useWithoutItem(state, level, pos, player, hitResult),
-                () -> super.useWithoutItem(state, level, pos, player, hitResult)
-        );
+        Set<InteractionKey> active = ACTIVE_USE_INTERACTIONS.get();
+        InteractionKey key = new InteractionKey(level, pos.immutable());
+        boolean isRecursive = hasActiveLevel(active, level);
+        if (!active.add(key)) {
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        try {
+            if (isRecursive) {
+                return super.useWithoutItem(state, level, pos, player, hitResult);
+            }
+            return InteractionUtils.sequential(
+                    () -> ICopycatBlock.super.useWithoutItem(state, level, pos, player, hitResult),
+                    () -> super.useWithoutItem(state, level, pos, player, hitResult)
+            );
+        } finally {
+            active.remove(key);
+            if (active.isEmpty()) {
+                ACTIVE_USE_INTERACTIONS.remove();
+            }
+        }
+    }
+
+    @Override
+    public void setOpen(@Nullable Entity entity, Level level, BlockState state, BlockPos pos, boolean open) {
+        Set<InteractionKey> active = ACTIVE_SET_OPEN.get();
+        InteractionKey key = new InteractionKey(level, pos.immutable());
+        if (!active.add(key)) {
+            return;
+        }
+        try {
+            super.setOpen(entity, level, state, pos, open);
+        } finally {
+            active.remove(key);
+            if (active.isEmpty()) {
+                ACTIVE_SET_OPEN.remove();
+            }
+        }
     }
 
     @Override
